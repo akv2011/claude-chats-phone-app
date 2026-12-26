@@ -1,0 +1,15 @@
+diff --git a/android/src/main/java/expo/modules/filesystem/FileSystemUploadTask.kt b/android/src/main/java/expo/modules/filesystem/FileSystemUploadTask.kt
+index 9225f49904389ad602d8f4aea421f66ea96bf298..de960df020e3a45b149dffe43b3697a29763c042 100644
+--- a/android/src/main/java/expo/modules/filesystem/FileSystemUploadTask.kt
++++ b/android/src/main/java/expo/modules/filesystem/FileSystemUploadTask.kt
+@@ -72,7 +72,9 @@ class FileSystemUploadTask : SharedObject() {
+   companion object {
+     private val client = OkHttpClientProvider.createClientBuilder()
+       .connectTimeout(60, TimeUnit.SECONDS)
+-      .readTimeout(60, TimeUnit.SECONDS)
++      // After the body is written the bytes can still sit in the socket buffer for minutes on a slow uplink;
++      // a 60 s wait for the reply killed every phone video on mobile data (T3 chats fork, 2026-12-07).
++      .readTimeout(10, TimeUnit.MINUTES)
+       .writeTimeout(60, TimeUnit.SECONDS)
+       .build()
+   }
